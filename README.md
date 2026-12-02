@@ -5,7 +5,7 @@
 
 An interactive R Shiny dashboard presenting the specimen metadata, geographic distribution, and morphological identification key for the marine green algal genus *Codium* (Bryopsidales, Chlorophyta) across the Hawaiian Archipelago, including both the Main Hawaiian Islands and Papahānaumokuākea National Marine Sanctuary (PNMS).
 
-***Live App Link:*** [Hawaiʻi *Codium* Diversity - Interactive Map & Dichotomous Key](https://01a23688-bf04-b347-54c4-e1efab250b78.share.connect.posit.cloud/)
+***Live App Link:*** [Hawaiʻi *Codium* Diversity - Interactive Map & Dichotomous Key](https://01a23709-3c89-45d9-2291-215fc7a10472.share.connect.posit.cloud/)
 
 ------------------------------------------------------------------------
 

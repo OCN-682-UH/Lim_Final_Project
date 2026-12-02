@@ -4,9 +4,10 @@ username: weishen23
 account: weishen23
 server: connect.posit.cloud
 hostUrl: https://api.connect.posit.cloud/v1
-appId: 01a23688-bf04-b347-54c4-e1efab250b78
+appId: 01a23709-3c89-45d9-2291-215fc7a10472
 bundleId:
-url:
+url: https://connect.posit.cloud/weishen23/content/01a23709-3c89-45d9-2291-215fc7a10472
 version: 1
 asMultiple: FALSE
 asStatic: FALSE
+ignoredFiles: README.md
