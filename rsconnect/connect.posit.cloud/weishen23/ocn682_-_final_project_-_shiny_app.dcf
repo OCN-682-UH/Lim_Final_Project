@@ -1,0 +1,12 @@
+name: ocn682_-_final_project_-_shiny_app
+title: OCN682 - Final Project - Shiny App
+username: weishen23
+account: weishen23
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a23688-bf04-b347-54c4-e1efab250b78
+bundleId:
+url: https://connect.posit.cloud/weishen23/content/01a23688-bf04-b347-54c4-e1efab250b78
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
