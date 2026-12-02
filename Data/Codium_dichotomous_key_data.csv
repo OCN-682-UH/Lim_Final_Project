@@ -1,0 +1,51 @@
+﻿Couplet_ID,Description,Destination
+1a,"Thallus unbranched: globose, hollow sac-like, applanate/flattened, or torulose without distinct cylindrical or compressed branches.",--> 2
+1b,"Thallus distinctly branched: erect, procumbent, recumbent or repent.",--> 7
+,,
+2a,Thallus solid and globose (attached by a central tuft of rhizoids) or hollow and sac-like.,--> 3
+2b,"Thallus applanate, flattened, or torulose, broadly adherent or attached in multiple places to the substratum.",--> 4
+,,
+3a,"Thallus hollow and sac-like, thin and membranous (5-7 cm diameter); utricles 80-140 µm in diameter x 250-280 µm long.",--> C. saccatum
+3b,"Thallus solid and globose, attached by a central tuft of rhizoids; utricles massive, easily visible without magnification (571-1126 µm in diameter x 3868-8525 µm long).",--> C. cf. mamillosum
+,,
+4a,Thallus torulose (1.4-3.5 x 0.5-1.5 cm) with knobs or protrusions; hairs and hair scars completely absent; utricles 45-128 µm in diameter x 382-628 µm long.,--> C. torulosum sp. nov.
+4b,"Thallus flattened, applanate, or compressed-adherent; hairs or hair scars present (often abundant on older utricles).",--> 5
+,,
+5a,"Thallus flattened, convoluted, ~5 mm thick with irregular margins; utricle apices subtruncate or rounded with inward-growing, jagged ""toothlike"" projections extending up to 18 µm into the utricular cavity.",--> C. phasmaticum
+5b,"Thallus applanate with undulate lobes or firm and compressed with rounded knobs; utricle apices pitted, punctate, or depressed without inward-growing toothlike projections.",--> 6
+,,
+6a,"Thallus soft, applanate with undulate, curved lobes (to 6 x 1.75 cm) and raised margins; utricles consistently long (1100-1700 µm) with incrassate, finely punctate/honeycombed apices; hair scars 130-240 µm below apex, sometimes in 4-5 rows.",--> C. cf. intermedium
+6b,"Thallus firm, compressed or recumbent, convoluted or with rounded superficial knobs (1-3 cm diameter); utricles developed in clusters joined near bases by plugged connections, variable in length (360-1400 µm), apices flattened to slightly rounded and markedly pitted.",--> C. cf. arabicum
+,,
+7a,"Thallus procumbent, recumbent, or repent, trailing horizontally with frequent secondary attachments or rhizoids along the substratum.",--> 8
+7b,"Thallus erect, rising from a basal holdfast.",--> 11
+,,
+8a,"Thallus recumbent (to 6 cm high) with trailing axes giving rise to numerous upright, branched sections; branches slender, 0.5-1.5 mm broad (nodes 0.8-2.0 mm broad), not tapering toward apices.",--> C. hakakaupilii sp. nov.
+8b,"Thallus sprawling, mat-forming, or creeping without distinct upright frond-like sections; branches 2-5 mm broad.",--> 9
+,,
+9a,"Thallus repent with terete, anastomosing branches (~3 mm diameter) attached by indiscriminately placed rhizoids; utricles variable (clavate, elongate obpyriform, subcylindrical, or suborbiculate); hair scars 0-3(-4) per utricle; gametangia fusiform to elliptical.","--> C. ""geppiorum4"""
+9b,"Branches not anastomosing (or with very few anastomoses); utricles subcylindrical to clavate, or pyriform near branch tips.",--> 10
+,,
+10a,"Thallus soft, loosely spreading, procumbent; branches cylindrical or somewhat flattened (3-5 mm broad); utricle apices rounded, subtruncate to truncate with thin walls (2.5 µm, only slightly thickened at apex); hair scars uncommon (90-150 µm below apex); gametangia borne singly.",--> C. cf. desultorium
+10b,"Thallus forming dense mats to 25 cm across; horizontal, trailing branches (2-4 mm diameter) adhering to one another with secondary attachments; utricles pyriform near branch tips, utricle apices rounded; hairs or hair scars often many per utricle.",--> C. edule
+,,
+11a,"Branches partly or completely compressed to flattened above (terete basally), 3-10 mm broad; thallus 2-8 cm high.",--> 12
+11b,Branches terete or subterete throughout (or only slightly flattened near holdfast).,--> 13
+,,
+12a,"Branching subdichotomous, irregular to unilateral; branches basally terete (~5 mm) becoming compressed to flattened above (to 10 mm broad), apices rounded or tapered to a blunt point; utricle apices depressed, flattened, or slightly rounded (thickened to 20 µm, often pitted).",--> C. reediae
+12b,"Branching divaricately dichotomous to 6 orders (cervicorn); branches compressed throughout (3-8 mm broad) with blunt tips often surrounded by a 0.5-1.5 mm halo of hairs; utricle apices subtruncate or slightly rounded (thickened to 10 µm, not pitted); hair scars 3-7 per utricle; gametangia single, slender fusiform.",--> C. taylorii
+,,
+13a,"Thallus tall (12-40 cm high); utricle apices rounded, truncate, or slightly depressed (not pitted).",--> 14
+13b,Thallus 3-25 cm high; utricle apices flattened to broadly rounded and frequently pitted.,--> 15
+,,
+14a,"Thallus thin and sparsely branched (irregular dichotomous to ~8 orders), branches uniformly terete (1.5-2.3 mm diameter); utricles stoutly cylindrical or more often campanulate, turbinate, pyriform, obovate, orbicular, or quadrate (93-360 x 198-440 µm), apex wall scarcely thickened (to 2.5 µm).",--> C. cf. campanulatum
+14b,"Thallus bushy and densely branched (dichotomous to 18 orders, lower portion sometimes pseudomonopodial), lower axis to 10 mm thick tapering distally to 1-2 mm; utricles subcylindrical or clavate (73-389 x 305-595 µm), apex wall moderately thickened (5-30 µm, lamellate).",--> C. cf. hawaiiense
+,,
+15a,"Branch apices broadly rounded to inflated, not narrowing toward apices; branching consistent every 0.5-1.5 cm; single fronds to 8 cm tall; utricles 693-928 µm long (mean 793 µm).",--> C. kanepohihiae sp. nov.
+15b,Branch apices rounded to gently tapered toward apices.,--> 16
+,,
+16a,"Thallus 3-8.5 cm tall, narrow at holdfast and becoming wider toward initial branches, drying light yellowish-green; internodes 2-7 mm broad; utricles 558-935 µm long (mean 726 µm), apex wall 5-22 µm thick.",--> C. iolekaae sp. nov.
+16b,"Thallus 5-25 cm tall, branching more frequent toward apices; internodes 0.5-4 mm broad; utricles shorter on average (340-785 µm long).",--> 17
+,,
+17a,"Branching mostly dichotomous (sometimes with one dichotomy underdeveloped), branch apices rounded; utricles cylindrical to clavate, narrower (85-179 µm diameter, mean 127 µm); hairs and hair scars infrequent (48-73 µm below apex); gametangia ellipsoidal-ovoid or lanceolate-ovoid, 53-77 µm diameter (mean 67.4 µm).",--> C. pikoii sp. nov.
+17b,"Branching mostly dichotomous with occasional trichotomies, branch apices rounded or tapered to a blunt point; utricles subcylindrical to clavate to campanulate, wider (111-320 µm diameter, mean 204 µm); hairs and hair scars present (60-75 µm below apex); gametangia elongate-ovoid or lanceolate-ovoid, 61-129 µm diameter (mean 91.5 µm).",--> C. upohoae sp. nov.

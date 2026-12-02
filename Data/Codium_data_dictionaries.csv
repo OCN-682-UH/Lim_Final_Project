@@ -1,0 +1,31 @@
+﻿Codium_collection_data.csv,
+Codium Header,Descriptions
+Taxon,"Full scientific name of the specimen, including taxonomic qualifies (cf.) and newly described species (sp. nov.)"
+Authority,Author(s) credited with describing the taxon
+Type,"Nomenclatural type status of the specimen, if applicable"
+Clade,Phylogenetic clade designation from molecular analyses
+Sherwood,Primary lab voucher catalog number (unique specimen identifier)
+BISH,Bishop Museum Herbarium accession barcode number
+Field,Original expedition or field collection number
+Location,Specific collection site and island or Northwestern Hawaiian Islands (PNMS) atoll/bank name
+Island,Standardized island or reef bank name used for geographic filtering
+Date,Collection date formatted as day-month-year
+Depth,Collection depth in meters (0 indicates intertidal/shoreline)
+Collector,Name(s) of the collector(s) who gathered the specimen
+Lat,Latitude of the collection site
+Long,Longitude of the collection site
+rbcL,NCBI GenBank accession number for the plastid rbcL gene sequence
+tufA,NCBI GenBank accession number for the plastid tufA gene sequence
+,
+Codium_dichotomous_key_data.csv,
+Couplet_ID,Unique identifier combining the couplet number (1-17) and branch letter (a or b)
+Description,Diagnostic macroscopic and microscopic characters defining that branch choice
+Destination,"Routing pointer: an integer directs to the next couplet number, a scientific name indicates a final taxon determination"
+,
+Codium_glossary.csv,
+Term,Morphological or anatomical term matched against text in Description
+Definition,Concise definition of term displayed when user hovers over or clicks the term
+,
+Codium_captions.csv,
+Filename,Image filename stored in Images corresponding to a specific Couplet_ID
+Caption,Diagnostic photo caption explaining the key character shown or the species name and taxonomic authority
