@@ -523,7 +523,7 @@ app_css <- "
     padding: 4px 0;                 /* Vertical breathing room between 1a and 1b */
   }
   .bracketed-num {
-    min-width: 32px;  /* Fixed width so 1a and 1b text line up vertically */
+    min-width: 44px;  /* Wide enough for 2-digit IDs like 10a. without wrapping */
     font-weight: 700; /* Bold couplet label (e.g., 1a., 1b.) */
     color: #495057;   /* Dark charcoal grey */
   }
