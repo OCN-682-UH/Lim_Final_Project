@@ -184,21 +184,36 @@ make_popup <- function(d) {
 # A. Function to underline glossary terms and show their definitions on hover
 # (Used across Panels 2, 3, and 4 so users can hover over phycological terms for quick definitions)
 add_tooltips <- function(text, dict_df) {
-  # If no glossary CSV was loaded, just return the plain text
+  # If no glossary CSV was loaded, just return the plain text as-is
   if (nrow(dict_df) == 0) return(text)
   
-  # Create a lookup list pairing each glossary word with its HTML hover-tooltip tag
-  patterns <- setNames(
-    paste0(
-      '<span data-bs-toggle="tooltip" data-bs-placement="top" title="',
-      str_replace_all(str_trim(dict_df$Definition), '"', "&quot;"),                             # Escape quotes so HTML doesn't break
-      '" style="border-bottom: 2px dotted #2E7D32; cursor: help; font-weight: 500;">\\1</span>' # Keep original casing (\1)
-    ),
-    # Match whole words only (case-insensitive) and skip text already inside HTML tags
-    paste0("(?i)\\b(", str_trim(dict_df$Term), ")\\b(?![^<]*>)")
-  )
+  # Build one case-insensitive pattern that matches any glossary word as a whole word (\b)
+  terms_pattern <- paste0("(?i)\\b(", paste(str_trim(dict_df$Term), collapse = "|"), ")\\b")
   
-  str_replace_all(text, patterns) # Replace all glossary words in one pass
+  # Create a lowercase lookup list pairing each term with its definition (e.g., "utricle" = "Swollen...")
+  defs_lookup <- setNames(str_trim(dict_df$Definition), tolower(str_trim(dict_df$Term)))
+  
+  # Split the sentence into pieces right before (?=) and right after (?<=) each glossary word
+  parts <- str_split(text, paste0("(?=", terms_pattern, ")|(?<=", terms_pattern, ")"))[[1]]
+  
+  # Loop through each piece: wrap glossary words in a hover tooltip, and leave normal words plain
+  tagList(
+    map(parts, function(part) {
+      def <- defs_lookup[tolower(part)] # Look up definition (ignoring uppercase/lowercase differences)
+      if (!is.na(def)) {
+        bslib::tooltip(
+          tags$span(
+            part,           # Keep the original capitalization from the key text
+            style = "border-bottom: 2px dotted #2E7D32; cursor: help; font-weight: 500;"
+          ),
+          unname(def),      # Show the matching definition inside the hover pop-up
+          placement = "top" # Display the tooltip box directly above the word
+        )
+      } else {
+        part # Return non-glossary text unchanged
+      }
+    })
+  )
 }
 
 # B. Function to find all photos for a species or couplet in Images/ and pair them with captions
@@ -273,7 +288,6 @@ render_photo_gallery <- function(img_df, group_id, max_h = "200px") {
           class          = "img-fluid zoomable-img", # Makes the photo resize nicely & clickable to zoom
           `data-caption` = cap,                      # Saves the caption for the pop-up zoom window
           `data-group`   = group_id,                 # Groups photos together so Prev/Next arrows work
-          `data-index`   = idx - 1,                  # Photo number (starts at 0 because JavaScript counts from 0)
           title          = "Click to enlarge",       # Tooltip shown when hovering over the photo
           style          = paste0("max-height: ", max_h, "; object-fit: contain;") # Keeps full photo visible without cropping
         ),
@@ -308,10 +322,12 @@ render_photo_gallery <- function(img_df, group_id, max_h = "200px") {
 # D. Function to turn a table of couplet steps into bulleted <li> items with hover tooltips
 # (Used in Panel 2's final species summary and Panel 3's Species Comparison Gallery)
 render_trait_list <- function(traits_df, dict_df) {
-  # Loop through each row of the trait table and build one HTML bullet point (<li>) per step
+  # Loop through each row of the trait table and build one bullet point (<li>) per step
   map(seq_len(nrow(traits_df)), function(i) {
-    annotated <- add_tooltips(traits_df$Description[i], dict_df)                         # Underline any glossary words in description
-    tags$li(HTML(paste0("<strong>", traits_df$Couplet_ID[i], ":</strong> ", annotated))) # Bold step ID + text
+    tags$li(
+      tags$strong(paste0(traits_df$Couplet_ID[i], ": ")), # Bold step ID (e.g., "1a: ")
+      add_tooltips(traits_df$Description[i], dict_df)     # Description with interactive glossary tooltips
+    )
   })
 }
 
@@ -417,8 +433,7 @@ app_css <- "
     font-family: 'Merriweather', Georgia, serif !important; /* Serif font matching headings */
     font-size: 1.15rem !important;                          /* Compact banner title size */
     font-weight: 400 !important;                            /* Regular weight instead of heavy bold */
-    padding-top: 4px !important;                            /* Tight top banner padding */
-    padding-bottom: 4px !important;                         /* Tight bottom banner padding */
+    padding-block: 4px !important;                          /* Tight top & bottom banner padding */
   }
   
   /* ---- Navbar tab text colors: dark ocean blue on hover and when active ---- */
@@ -460,26 +475,22 @@ app_css <- "
     color: #ffffff !important;            /* Switch text to white on hover */
   }
 
-  /* ---- Solid buttons keep crisp white text in both normal and hover states ---- */
-  .btn-codium-solid, .btn-codium-solid:hover,
-  .btn-codium-teal,  .btn-codium-teal:hover {
-    color: #ffffff !important;
+  /* ---- Solid buttons keep white text and darken automatically on hover ---- */
+  .btn-codium-solid, .btn-codium-teal {
+    color: #ffffff !important;           /* Crisp white text */
+    transition: filter 0.15s ease;       /* Smooth darkening fade on hover */
+  }
+  .btn-codium-solid:hover, .btn-codium-teal:hover {
+    color: #ffffff !important;           /* Keep text white on hover */
+    filter: brightness(85%);             /* Automatically darken button shade on hover */
   }
   .btn-codium-solid {
-    background-color: #1B5E20 !important; /* Deep kelp green fill */
+    background-color: #1B5E20 !important; /* Box 1 deep kelp green fill */
     border-color: #1B5E20 !important;
-  }
-  .btn-codium-solid:hover {
-    background-color: #144718 !important; /* Darker kelp green on hover */
-    border-color: #144718 !important;
   }
   .btn-codium-teal {
     background-color: #00838F !important; /* Box 3 shallow reef teal fill */
     border-color: #00838F !important;
-  }
-  .btn-codium-teal:hover {
-    background-color: #006064 !important; /* Darker reef teal on hover */
-    border-color: #006064 !important;
   }
   
   /* ---- Panel 1: Auto-size Leaflet legend width to fit text without wrapping ---- */
@@ -535,7 +546,6 @@ app_css <- "
     white-space: nowrap; /* Prevent step number or species name from wrapping */
     font-weight: 600;    /* Semi-bold destination text */
   }
-  .bracketed-dest-step { color: #2E7D32; }    /* Seaweed green for clickable step numbers */
   .bracketed-dest-species { color: #212529; } /* Dark text for final identified species */
   .bracketed-step-link {
     color: #2E7D32;                         /* Seaweed green jump-link text */
@@ -555,63 +565,37 @@ app_css <- "
   }
 "
 
-# 2. JavaScript for hover tooltips, photo lightbox, and bracketed key jump-links
+# 2. JavaScript for photo lightbox and bracketed key jump-links
 app_js <- r"(
-  /* ---- Turn on Bootstrap hover tooltips whenever Shiny updates dynamic UI ---- */
-  $(document).on("shiny:value", function(event) {
-    setTimeout(function() {
-      document.querySelectorAll("[data-bs-toggle='tooltip']").forEach(function(el) {
-        new bootstrap.Tooltip(el); /* Activate tooltip on each underlined glossary term */
-      });
-    }, 100);                       /* Wait 100ms so Shiny finishes inserting new HTML first */
-  });
+  /* ---- Track the active photo group and current photo position for the zoom pop-up ---- */
+  var $gallery = $(); /* jQuery list of all thumbnail <img> elements in the clicked group */
+  var idx = 0;        /* Position of the photo currently displayed (starts at 0) */
 
-  /* ---- Track active photo group and current photo index for the zoom pop-up ---- */
-  var currentGallery = []; /* List of {src, caption} objects in the clicked photo group */
-  var currentIdx = 0;      /* Position of the photo currently displayed (starts at 0) */
+  /* ---- Load the photo at position i, update caption + [1/2] counter, and toggle arrows ---- */
+  function showSlide(i) {
+    if (!$gallery.length) return;                        /* Stop if no photos are loaded */
+    idx = (i + $gallery.length) % $gallery.length;       /* Wrap around cleanly at both ends */
+    var $img = $gallery.eq(idx);                         /* Grab the thumbnail at position idx */
+    var cap = $img.attr("data-caption") || "";           /* Read its caption (or blank if none) */
+    var count = $gallery.length > 1 ? " [" + (idx + 1) + "/" + $gallery.length + "]" : "";
 
-  /* ---- Update enlarged photo, caption, counter [1/2], and Prev/Next arrows ---- */
-  function updateLightboxView() {
-    if (currentGallery.length === 0) return;  /* Stop if no photos are loaded */
-    var item = currentGallery[currentIdx];    /* Get the active photo object */
-    $("#lightbox-img").attr("src", item.src); /* Swap the pop-up image source */
-    
-    /* Add a "[1/2]" counter only when there are multiple photos in the group */
-    var counter = currentGallery.length > 1 ? " [" + (currentIdx + 1) + "/" + currentGallery.length + "]" : "";
-    $("#lightbox-caption").html(item.caption + counter);
-    
-    /* Show Prev/Next arrows for multi-photo groups; hide them for single photos */
-    $("#lightbox-prev, #lightbox-next").toggle(currentGallery.length > 1);
+    $("#lightbox-img").attr("src", $img.attr("src"));    /* Copy thumbnail image into pop-up */
+    $("#lightbox-caption").html(cap + count);            /* Update pop-up title and counter */
+    $("#lightbox-prev, #lightbox-next").toggle($gallery.length > 1); /* Hide arrows if only 1 photo */
   }
 
   /* ---- Open the zoom pop-up window when any thumbnail photo is clicked ---- */
   $(document).on("click", ".zoomable-img", function() {
-    var group = $(this).attr("data-group");                 /* Read which group this photo belongs to */
-    currentIdx = parseInt($(this).attr("data-index")) || 0; /* Read which photo number was clicked */
-    currentGallery = [];                                    /* Reset the gallery list */
-    
-    /* Gather all thumbnails sharing the same group ID so Prev/Next can cycle through them */
-    $(".zoomable-img[data-group='" + group + "']").each(function() {
-      currentGallery.push({
-        src: $(this).attr("src"),
-        caption: $(this).attr("data-caption") || ""
-      });
-    });
-    
-    updateLightboxView();                                                 /* Load the clicked photo and caption into the modal */
-    new bootstrap.Modal(document.getElementById("imageLightbox")).show(); /* Show modal */
+    $gallery = $(".zoomable-img[data-group='" + $(this).attr("data-group") + "']"); /* Find all photos in group */
+    showSlide($gallery.index(this));                                                /* Show clicked photo */
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("imageLightbox")).show(); /* Open modal */
   });
 
-  /* ---- Cycle backward or forward when Prev/Next arrows are clicked ---- */
-  $(document).on("click", "#lightbox-prev", function() {
-    currentIdx = (currentIdx - 1 + currentGallery.length) % currentGallery.length; /* Wrap to last photo if at 0 */
-    updateLightboxView();
+  /* ---- Cycle backward (-1) or forward (+1) when Prev/Next arrows are clicked ---- */
+  $(document).on("click", "#lightbox-prev, #lightbox-next", function() {
+    showSlide(idx + (this.id === "lightbox-next" ? 1 : -1)); /* Move +1 for Next, -1 for Prev */
   });
-  $(document).on("click", "#lightbox-next", function() {
-    currentIdx = (currentIdx + 1) % currentGallery.length; /* Wrap back to first photo after last */
-    updateLightboxView();
-  });
-  
+
   /* ---- Smooth-scroll to target couplet and flash green highlight in Full Bracketed Key ---- */
   $(document).on("click", ".bracketed-step-link", function(e) {
     e.preventDefault();                                                  /* Prevent default anchor jump */
@@ -782,7 +766,7 @@ ui <- tagList(
               actionButton(
                 inputId = "search_btn",                      # Server input ID
                 label   = "Search",                          # Button label
-                class   = "btn-sm btn-codium-teal flex-fill" # Box 3 shallow reef teal button
+                class   = "btn-sm btn-codium-teal flex-fill" # Shallow reef teal button
               ),
               actionButton(
                 inputId = "clear_btn",                # Server input ID
@@ -969,10 +953,9 @@ ui <- tagList(
         div(
           class = "modal-header border-secondary py-2",
           h5(
-            class = "modal-title text-white",
+            class = "modal-title",
             id    = "lightbox-caption", # JavaScript updates this title with each photo's caption
-            style = "color: #ffffff !important;",
-            "Reference Micrograph"      # Fallback title before a photo is clicked
+            "Reference Photo"      # Fallback title before a photo is clicked
           ),
           tags$button(
             type              = "button",
@@ -1238,7 +1221,7 @@ server <- function(input, output, session) {
           fillColor   = ~pal(Depth),         # Map depth value to viridis color
           fillOpacity = 0.85,                # Slight transparency for overlapping points
           weight      = 1.5,                 # Border stroke thickness
-          label       = ~lapply(paste0(format_taxon(Taxon), " (", Depth, " m)"), htmltools::HTML), # Hover label
+          label       = ~lapply(paste0(format_taxon(Taxon), " (", Depth, " m)"), HTML), # Hover label
           popup       = make_popup(df_depth) # Standardized popup with clickable GenBank links
         ) |>
         addLegend(
@@ -1270,7 +1253,7 @@ server <- function(input, output, session) {
           lng   = ~Long,
           lat   = ~Lat,
           icon  = filtered_icons,
-          label = ~lapply(format_taxon(Taxon), htmltools::HTML), # Formatted scientific name on hover
+          label = ~lapply(format_taxon(Taxon), HTML), # Formatted scientific name on hover
           popup = make_popup(df),                                # Standardized popup with clickable GenBank links
           clusterOptions = markerClusterOptions(                 # Cluster nearby pins to prevent overlap at low zoom
             showCoverageOnHover     = TRUE,                      # Highlight cluster polygon boundary on hover
@@ -1281,7 +1264,7 @@ server <- function(input, output, session) {
         addLegend(
           position = "topright",                                             # Place taxon legend in upper-right corner
           colors   = legend_df$legend_color,                                 # Hex codes matching the awesomeMarkers pins
-          labels   = lapply(format_taxon(legend_df$Taxon), htmltools::HTML), # Formatted HTML species names
+          labels   = lapply(format_taxon(legend_df$Taxon), HTML), # Formatted HTML species names
           title    = "Taxon",                                                # Legend header
           opacity  = 0.9                                                     # Legend swatch opacity
         )
@@ -1318,7 +1301,7 @@ server <- function(input, output, session) {
       span(
         class = "badge bg-light text-dark border me-2 mb-1 p-2",
         style = "font-weight: normal; font-size: 0.85rem;",
-        HTML(paste0("<strong>Step ", df$Couplet_ID[i], ":</strong> ", short_desc))
+        tagList(tags$strong(paste0("Step ", df$Couplet_ID[i], ": ")), short_desc)
       )
     })
     
@@ -1359,7 +1342,6 @@ server <- function(input, output, session) {
       choice_cards <- map(seq_len(nrow(choices_df)), function(i) {
         couplet_id     <- choices_df$Couplet_ID[i]                                    # Couplet ID (e.g., "1a" or "1b")
         btn_id         <- paste0("choice_", i)                                        # Button input ID ("choice_1" or "choice_2")
-        annotated_desc <- add_tooltips(choices_df$Description[i], glossary_df)        # Underline glossary words
         img_info       <- get_image_info(paste0("couplet_", couplet_id), captions_df) # Look for matching photos
         
         card(
@@ -1370,7 +1352,8 @@ server <- function(input, output, session) {
               render_photo_gallery(img_info, group_id = paste0("grp_", couplet_id), max_h = "190px"), # Photos if available
               div(
                 class = "mb-3",
-                HTML(paste0("<strong>", couplet_id, ".</strong> ", annotated_desc)) # Couplet text
+                tags$strong(paste0(couplet_id, ". ")),               # Bold couplet ID (e.g., "1a. ")
+                add_tooltips(choices_df$Description[i], glossary_df) # Couplet description with glossary tooltips
               )
             ),
             actionButton(
@@ -1502,14 +1485,13 @@ server <- function(input, output, session) {
       
       # Build each row inside the couplet (left = ID, middle = description, right = next step or species)
       leads <- map(seq_len(nrow(sub_df)), function(r) {
-        annotated_desc <- add_tooltips(sub_df$Description[r], glossary_df) # Underline glossary terms
         dest           <- sub_df$Destination[r]        # Where this choice leads (a number or species name)
         is_step        <- str_detect(dest, "^[0-9]+$") # TRUE if destination is another step number
         
         div(
           class = "bracketed-lead",
-          div(class = "bracketed-num", paste0(sub_df$Couplet_ID[r], ".")), # Couplet ID (e.g., "1a.")
-          div(class = "bracketed-desc", HTML(annotated_desc)),             # Morphology description
+          div(class = "bracketed-num", paste0(sub_df$Couplet_ID[r], ".")),                 # Couplet ID (e.g., "1a.")
+          div(class = "bracketed-desc", add_tooltips(sub_df$Description[r], glossary_df)), # Morphology description with tooltips
           div(
             class = paste("bracketed-dest", if (!is_step) "bracketed-dest-species"),
             if (is_step) {
