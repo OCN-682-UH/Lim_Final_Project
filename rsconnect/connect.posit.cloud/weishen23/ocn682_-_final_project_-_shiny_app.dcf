@@ -6,7 +6,7 @@ server: connect.posit.cloud
 hostUrl: https://api.connect.posit.cloud/v1
 appId: 01a23709-3c89-45d9-2291-215fc7a10472
 bundleId:
-url: https://connect.posit.cloud/weishen23/content/01a23709-3c89-45d9-2291-215fc7a10472
+url:
 version: 1
 asMultiple: FALSE
 asStatic: FALSE

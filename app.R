@@ -71,11 +71,10 @@ assign_taxon_color <- function(data, taxon_column) {
 # B. Function to trace all the key steps leading to each species (for the Comparison Gallery)
 # (Used in the Data section on key_df to build Panel 3's species cards and dropdown list)
 get_all_species_profiles <- function(df) {
-  # Keep only rows that jump to another step number (e.g., Destination = "2")
-  parent_map <- df |> filter(Destination %in% Step_Num)
+  endpoints  <- df |> filter(!Destination %in% Step_Num) # Find the 18 rows that end at a species name
+  parent_map <- df |> filter(Destination %in% Step_Num)  # Gather only rows that jump to another step number
   
-  df |>
-    filter(!Destination %in% Step_Num) |> # Keep only the 18 rows that end at a species name
+  endpoints |>
     pmap(function(Couplet_ID, Description, Destination, Step_Num) {
       curr_step <- Step_Num                                                   # Distinct variable name so filter() doesn't clash with column Step_Num
       trail     <- tibble(Couplet_ID = Couplet_ID, Description = Description) # Start trait list with final step
@@ -194,11 +193,11 @@ add_tooltips <- function(text, dict_df) {
   # Build one case-insensitive pattern that matches any glossary word as a whole word (\b)
   terms_pattern <- paste0("(?i)\\b(", paste(str_trim(dict_df$Term), collapse = "|"), ")\\b")
   
-  # Create a lowercase lookup list pairing each term with its definition (e.g., "utricle" = "Swollen...")
-  defs_lookup <- setNames(str_trim(dict_df$Definition), tolower(str_trim(dict_df$Term)))
-  
   # Split the sentence into pieces right before (?=) and right after (?<=) each glossary word
   parts <- str_split(text, paste0("(?=", terms_pattern, ")|(?<=", terms_pattern, ")"))[[1]]
+  
+  # 3Create a lowercase lookup list pairing each term with its definition (e.g., "utricle" = "Swollen...")
+  defs_lookup <- setNames(str_trim(dict_df$Definition), tolower(str_trim(dict_df$Term)))
   
   # Loop through each piece: wrap glossary words in a hover tooltip, and leave normal words plain
   tagList(
@@ -236,11 +235,15 @@ get_image_info <- function(base_name, captions_tbl) {
       str_trim()                                                       # Remove any extra spaces at the start or end
   }
   
+  # Gather all valid image files first
+  all_imgs <- tibble(Filename = list.files("Images")) |>                             # List every file inside the Images/ folder
+    filter(str_detect(Filename, regex("\\.(jpg|jpeg|png)$", ignore_case = TRUE))) |> # Keep only image files
+    mutate(stem = norm_stem(Filename))                                               # Create simplified matching name for each file
+  
+  # Simplify target name before matching against the image stems
   target <- norm_stem(base_name) # Simplify the species or couplet name we're looking for
   
-  matched_df <- tibble(Filename = list.files("Images")) |>                           # List every file inside the Images/ folder
-    filter(str_detect(Filename, regex("\\.(jpg|jpeg|png)$", ignore_case = TRUE))) |> # Keep only image files
-    mutate(stem = norm_stem(Filename)) |>                                            # Create simplified matching name for each file
+  matched_df <- all_imgs |>
     filter(
       stem == target |                               # Match a single photo (e.g., C. edule.png)
         str_starts(stem, fixed(paste0(target, "_"))) # Match numbered photos (e.g., C. edule_1.png, _2.png)
@@ -308,7 +311,7 @@ render_photo_gallery <- function(img_df, group_id, max_h = "200px") {
         div(
           class = "text-muted small mt-1 px-1",
           style = "font-size: 0.78rem; line-height: 1.2;",
-          HTML(cap)
+          HTML(cap) #HTML so italics render properly
         )
       }
     )
@@ -357,14 +360,13 @@ max_depth      <- ceiling(max(data$Depth, na.rm = TRUE))  # Maximum collection d
 key_df <- read_csv("Data/Codium_dichotomous_key_data.csv", show_col_types = FALSE) |>
   filter(!is.na(Couplet_ID)) |>                                # Remove empty spacer rows between couplets
   mutate(
-    Couplet_ID  = str_trim(Couplet_ID),                        # Trim any accidental spaces around IDs (1a, 1b)
     Step_Num    = str_remove_all(Couplet_ID, "[^0-9]"),        # Extract couplet number (e.g., "1a" -> "1")
     Destination = str_trim(str_remove_all(Destination, "-->")) # Remove "-->" arrow from destination
   )
 
 # Pre-compute diagnostic profiles and species list for Species Comparison Gallery
 all_species_profiles <- get_all_species_profiles(key_df)         # List of diagnostic traits per species
-all_species_names    <- map_chr(all_species_profiles, "species") # Character vector of all 18 key species
+all_species_names    <- map_chr(all_species_profiles, "species") # Loop and return character text of all 18 species
 
 # 3. Optional Phycological Glossary Dictionary (for hover tooltips across key tabs)
 glossary_df <- if (file.exists("Data/Codium_glossary.csv")) {     # Check if glossary CSV exists before reading
@@ -527,7 +529,7 @@ app_css <- "
     transform: scale(1.015);                    /* Slightly enlarge thumbnail on hover */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* Add soft drop shadow on hover */
   }
-  #lightbox-caption {
+  #lightbox-caption { /* Uses # (ID) since only one shared lightbox caption exists on the page */
     color: #ffffff !important; /* Keep zoom pop-up title bright white */
   }
 
@@ -559,7 +561,9 @@ app_css <- "
     white-space: nowrap; /* Prevent step number or species name from wrapping */
     font-weight: 600;    /* Semi-bold destination text */
   }
-  .bracketed-dest-species { color: #212529; } /* Dark text for final identified species */
+  .bracketed-dest-species {
+    color: #212529; /* Dark text for final identified species */
+  }
   .bracketed-step-link {
     color: #2E7D32;                         /* Seaweed green jump-link text */
     text-decoration: none;                  /* Hide underline until hovered */
@@ -968,7 +972,7 @@ ui <- tagList(
           h5(
             class = "modal-title",
             id    = "lightbox-caption", # JavaScript updates this title with each photo's caption
-            "Reference Photo"      # Fallback title before a photo is clicked
+            "Reference Photo"           # Fallback title before a photo is clicked
           ),
           tags$button(
             type              = "button",
