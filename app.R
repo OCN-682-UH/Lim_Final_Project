@@ -4,6 +4,10 @@
 # UI Layout and bslib dashboard structure adapted from:
 # Silbiger, N. (2026). What's In Your Water? - Hawaiʻi Ocean Sampling Dashboard
 # GitHub repository: https://github.com/njsilbiger/whats_in_your_water
+#
+# Interactive key features and design inspired by:
+# Goedecke, S. (2025). VicFlora Offline Keys (vicflora-offline)
+# GitHub repository: https://github.com/sgoedecke/vicflora-offline/tree/main
 ################################################################################
 
 ################################### Libraries ##################################
@@ -420,7 +424,16 @@ footer_banner <- tagList( # Bundle citation card + bottom-right credit together
         class  = "text-muted",                                        # Muted link styling
         tags$i("What\u2019s In Your Water? \u2014 Hawai\u02BBi Ocean Sampling") # Italicized dashboard title
       ),
-      " by Dr. Nyssa Silbiger (2026)."
+      " by Dr. Nyssa Silbiger (2026).",
+      tags$br(),
+      "Interactive key features and design inspired by ",
+      tags$a(                                                               # Hyperlink to Sean Goedecke's GitHub repository
+        href   = "https://github.com/sgoedecke/vicflora-offline/tree/main", # GitHub repository URL
+        target = "_blank",                                                  # Open repository in a new browser tab
+        class  = "text-muted",                                              # Muted link styling
+        tags$i("VicFlora Offline Keys")                                     # Italicized dashboard title
+      ),
+      " by Sean Goedecke (2025)."
     )
   )
 )
