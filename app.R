@@ -1180,12 +1180,12 @@ server <- function(input, output, session) {
   output$map <- renderLeaflet({
     leaflet(options = leafletOptions(zoomSnap = 0.25)) |> # Allow fractional zoom increments (0.25 steps)
       addProviderTiles(providers$Esri.WorldImagery) |>    # Add Esri satellite imagery base layer
-      setView(lng = -166.7, lat = 24.0, zoom = 5.25) |>   # Center view over full Hawaiian Archipelago & PMNM
+      setView(lng = -166.7, lat = 22.0, zoom = 5.25) |>   # Center view over full Hawaiian Archipelago & PMNM
       addEasyButton(                                                               # Button 1: Reset zoom
         easyButton(
           icon    = "ion-earth",                                                   # Globe icon from Ionicons
           title   = "Reset Map View",                                              # Hover tooltip text
-          onClick = JS("function(btn, map){ map.setView([24.0, -166.7], 5.25); }") # Reset to [lat, lng], zoom
+          onClick = JS("function(btn, map){ map.setView([22.0, -166.7], 5.25); }") # Reset to [lat, lng], zoom
         )
       ) |>
       addEasyButton(                      # Button 2: Toggle legend visibility on/off
