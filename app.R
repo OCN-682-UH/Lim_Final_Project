@@ -1423,7 +1423,7 @@ server <- function(input, output, session) {
   })
   
   # 4. Button Click Handlers (Select Choice, Previous Step, Start Over)
-  # Helper function that adds the clicked couplet row to path_history()
+  # Function that adds the clicked couplet row to path_history()
   record_choice <- function(choice_index) {
     choices_df   <- key_df |> filter(Step_Num == current_node())
     selected_row <- choices_df |> slice(choice_index) |> select(Couplet_ID, Description, Destination)
