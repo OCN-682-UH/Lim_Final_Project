@@ -1040,7 +1040,7 @@ server <- function(input, output, session) {
     
     data |>
       filter(                    # Keep rows where ANY of the 5 ID columns matches q
-        if_any(c(Sherwood, BISH, Field, rbcL, tufA), ~ toupper(coalesce(.x, "")) == q)
+        if_any(c(Sherwood, BISH, Field, rbcL, tufA), ~ str_detect(toupper(coalesce(.x, "")), fixed(q)))
       )
   })
   
