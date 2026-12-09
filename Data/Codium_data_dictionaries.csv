@@ -12,8 +12,8 @@ Island,Standardized island or reef bank name used for geographic filtering
 Date,Collection date formatted as day-month-year
 Depth,Collection depth in meters (0 indicates intertidal/shoreline)
 Collector,Name(s) of the collector(s) who gathered the specimen
-Lat,Latitude of the collection site
-Long,Longitude of the collection site
+Lat,Latitude of the collection site in decimal degrees
+Long,Longitude of the collection site in decimal degrees
 rbcL,NCBI GenBank accession number for the plastid rbcL gene sequence
 tufA,NCBI GenBank accession number for the plastid tufA gene sequence
 ,
